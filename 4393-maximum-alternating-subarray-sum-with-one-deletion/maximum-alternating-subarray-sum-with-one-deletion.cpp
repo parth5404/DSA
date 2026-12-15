@@ -1,22 +1,30 @@
 class Solution {
 public:
     long long maxAlternatingSum(vector<int>& nums) {
-        int n = nums.size();
-        long long neg = LLONG_MIN / 4;
-        vector<long long> p0(n, neg), m0(n, neg), m1(n, neg), p1(n, neg);
-        long long ans = nums[0];
-        p0[0] = nums[0];
-        for (int i = 1; i < nums.size(); i++) {
-            p0[i] = max(m0[i - 1] + nums[i], nums[i] * 1LL);
-            m0[i] = p0[i - 1] - nums[i];
-            p1[i] = m1[i - 1] + nums[i];
-            m1[i] = p1[i - 1] - nums[i];
-            if (i >= 2) {
-                p1[i] = max(m0[i - 2] + nums[i], p1[i]);
-                m1[i] = max(p0[i - 2] - nums[i], m1[i]);
-            }
-            ans = max({ans, p1[i], m1[i], p0[i], m0[i]});
+        const long long NEG = -(1LL << 60);
+
+        long long odd0 = NEG, even0 = NEG;
+        long long odd1 = NEG, even1 = NEG;
+
+        long long ans = NEG;
+
+        for (long long x : nums) {
+            // Without deletion
+            long long newOdd0 = max(x, even0 + x);
+            long long newEven0 = odd0 - x;
+
+            // With deletion
+            long long newOdd1 = max(even1 + x, odd0);
+            long long newEven1 = max(odd1 - x, even0);
+
+            odd0 = newOdd0;
+            even0 = newEven0;
+            odd1 = newOdd1;
+            even1 = newEven1;
+
+            ans = max({ans, odd0, even0, odd1, even1});
         }
+
         return ans;
     }
 };
