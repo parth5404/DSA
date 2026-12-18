@@ -1,36 +1,36 @@
 class Solution {
 public:
- int t[101][101];
-    bool solve(int idx, int open, string& s, int n) {
-        if(idx == n) {
-            return open == 0;
+    vector<vector<int>> dp;
+    bool solve(string s, int idx, int open) {
+        if (idx == s.length()) {
+            if (open == 0)
+                return true;
+            return false;
         }
-        
-        if(t[idx][open] != -1) {
-            return t[idx][open] == 1 ? true : false;
+        if (dp[idx][open] != -1) {
+            return dp[idx][open];
         }
-        
-        bool isValid = false;
-        
-        if(s[idx] == '*') {
-            if(open > 0)
-                isValid |= solve(idx+1, open-1, s, n); //Treating * as )
-            
-            isValid |= solve(idx+1, open+1, s, n); //Treating * as (
-            
-            isValid |= solve(idx+1, open, s, n);   //Treating * as ''
-        } else if(s[idx] == '(') {
-            isValid |= solve(idx+1, open+1, s, n);
-        } else if(open > 0) {
-            isValid |= solve(idx+1, open-1, s, n);
+        bool check1 = false;
+        if (s[idx] == '(') {
+            check1 = check1 | solve(s, idx + 1, open + 1);
         }
-        
-        return t[idx][open] = isValid;
+        if (s[idx] == ')') {
+            if (open > 0) {
+                check1 = check1 | solve(s, idx + 1, open - 1);
+            }
+        }
+        if (s[idx] == '*') {
+            if (open > 0) {
+                check1 = check1 | solve(s, idx + 1, open - 1);
+            }
+            check1 = check1 | solve(s, idx + 1, open + 1);
+            check1 = check1 | solve(s, idx + 1, open);
+        }
+        return dp[idx][open] = check1;
     }
     bool checkValidString(string s) {
-         int n = s.length();
-        memset(t, -1, sizeof(t));
-        return solve(0, 0, s, n);
-        
+        dp = vector<vector<int>>(s.length() + 1,
+                                 vector<int>(s.length() + 1, -1));
+        return solve(s, 0, 0);
     }
 };
